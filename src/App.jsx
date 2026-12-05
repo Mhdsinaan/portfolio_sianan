@@ -31,7 +31,7 @@ function Nav(){
       <nav className="portfolio-links" aria-label="Main navigation">
         <a href="#home">Home</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
       </nav>
-      <a className="cv-button" href="/Muhammed-Sinan-CV.html" download>Download CV</a>
+      <a className="cv-button" href="/sinan.pdf" download>Download CV</a>
       <button className="menu-button" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}>
         {open?<X/>:<Menu/>}
       </button>
