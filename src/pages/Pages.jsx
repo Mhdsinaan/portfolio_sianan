@@ -71,8 +71,7 @@ export default function Portfolio(){
         <div className="code-window code-window-one"><Code2/></div>
         <div className="code-window code-window-two">{'< / >'}</div>
         <div className="portrait-card">
-          <div className="portrait-orbit"/>
-          <div className="portrait-silhouette"><span className="head"/><span className="body"/></div>
+          <img src="/neon-code-creator.png" alt="Muhammed Sinan working on code" loading="eager"/>
           <div className="portrait-tag"><span>FULL STACK</span><strong>DEVELOPER</strong></div>
         </div>
       </div>
