@@ -1,93 +1,183 @@
-import {useState,useEffect} from 'react';
-import {Link} from 'react-router-dom';
-import {ArrowRight,ChevronLeft,ChevronRight,X,Minus,Plus,Mountain,Home as HomeI,Leaf,Trees,Star,MapPin} from 'lucide-react';
-import {R,IMG,ROOMS,FACILITIES,GALLERY} from '../data/resort';
-import {waUrl,roomMsg,openWa,phoneOk,today,DEFAULT} from '../utils/wa';
-const T=({t})=>{const i=t.indexOf('*');if(i<0)return t;const[a,b,c]=t.split('*');return<>{a}<em>{b}</em>{c}</>};
-const Label=({children})=><p className="label reveal">{children}</p>;
-const Hero=({img,title,sub,h=62})=><section className="phero" style={{height:h+'vh'}}><img className="par" src={img} alt="" loading="eager"/><div className="shade"/><div className="hc"><h1><T t={title}/></h1><p>{sub}</p></div></section>;
-const CTA=({title,btn,to='/booking',img=IMG.mist})=><section className="cta"><img src={img} alt="" loading="lazy"/><div className="shade"/><div className="hc reveal"><h2><T t={title}/></h2><Link className="btn" to={to}>{btn} <ArrowRight size={16}/></Link></div></section>;
-const Img=({s,alt,c=''})=><div className={'frame '+c}><img src={s} alt={alt} loading="lazy"/></div>;
-function Tilt({children}){const m=e=>{if(matchMedia('(hover:none)').matches)return;const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;e.currentTarget.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`};
-return<div className="tilt" onMouseMove={m} onMouseLeave={e=>e.currentTarget.style.transform=''}>{children}</div>}
-function RoomCard({r,onOpen}){return<Tilt><article className="card"><img src={r.img} alt={r.name} loading="lazy"/><div className="cb"><h3>{r.name}</h3><p>{r.d}</p><div className="row"><button className="pill" onClick={()=>onOpen(r)}>Explore Stay</button><a className="pill" href={waUrl(roomMsg(r.name))} target="_blank" rel="noreferrer">WhatsApp</a></div></div></article></Tilt>}
-function Modal({r,onClose}){const[i,setI]=useState(0);const n=r.more.length;
-useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose();if(e.key==='ArrowRight')setI(x=>(x+1)%n);if(e.key==='ArrowLeft')setI(x=>(x-1+n)%n)};addEventListener('keydown',k);document.body.style.overflow='hidden';return()=>{removeEventListener('keydown',k);document.body.style.overflow=''}},[]);
-return<div className="modal" role="dialog" aria-modal="true" aria-label={r.name}><button className="x" autoFocus aria-label="Close" onClick={onClose}><X/></button>
-<div className="mbox"><div className="mimg"><img src={r.more[i]} alt={r.name}/>{n>1&&<><button aria-label="Previous" className="pv" onClick={()=>setI((i-1+n)%n)}><ChevronLeft/></button><button aria-label="Next" className="nx" onClick={()=>setI((i+1)%n)}><ChevronRight/></button></>}</div>
-<div><h2>{r.name}</h2><p>{r.d}</p><p className="note">Contact us for current room availability, facilities and pricing.</p><a className="btn" href={waUrl(roomMsg(r.name))} target="_blank" rel="noreferrer">Enquire on WhatsApp</a></div></div></div>}
-const rooms=()=>{const[m,setM]=useState(null);return[m,setM]};
-export function Home(){const[m,setM]=rooms();return<>
-<section className="home-hero"><img src={IMG.pano} alt="Eagle Red Casino Resort overlooking the Kolahalamedu hills" loading="eager"/><div className="shade"/><div className="hc"><p className="label">KOLAHALAMEDU · KERALA</p><h1>At the edge of<br/><em>the everyday.</em></h1><p className="lead">A mountain hideaway shaped by mist, valley views and the quiet rhythm of the hills.</p><div className="row"><Link className="btn" to="/booking">Plan Your Stay</Link><Link className="btn ghost" to="/gallery">See the Landscape</Link></div></div><div className="home-hero-note"><span>25. Beautiful stays</span><span>27. Hilltop sunsets</span><span>28. Slow mornings</span></div></section>
+import {useEffect,useRef,useState} from 'react';
+import {
+  ArrowRight,ArrowUpRight,BriefcaseBusiness,Code2,Download,Github,Linkedin,
+  Mail,MapPin,Palette,Phone,Smartphone,Rocket,Trophy,Layers3,Database,
+  Server,CheckCircle2
+} from 'lucide-react';
 
-<section className="home-intro"><div className="reveal"><Label>A RESORT WITH ROOM TO BREATHE</Label><h2>Nothing here asks you to hurry.</h2></div><div className="home-intro-copy reveal"><p>Wake beneath a changing sky. Walk into cool mountain air. Watch the day unfold across Kolahalamedu from a place designed to bring you closer to nature.</p><Link className="text-link" to="/about">Our story <ArrowRight size={16}/></Link></div></section>
+function Counter({value,suffix=''}) {
+  const [count,setCount]=useState(0);
+  const ref=useRef(null);
+  useEffect(()=>{
+    const node=ref.current;
+    let observer,frame;
+    const animate=()=>{
+      const duration=1100,start=performance.now();
+      const tick=(now)=>{
+        const progress=Math.min((now-start)/duration,1);
+        setCount(value*(1-Math.pow(1-progress,3)));
+        if(progress<1)frame=requestAnimationFrame(tick);
+      };
+      frame=requestAnimationFrame(tick);
+    };
+    observer=new IntersectionObserver(entries=>{
+      if(entries[0].isIntersecting){animate();observer.disconnect()}
+    },{threshold:.5});
+    observer.observe(node);
+    return()=>{cancelAnimationFrame(frame);observer?.disconnect()};
+  },[value]);
+  const shown=value===1.5?count.toFixed(1):Math.round(count);
+  return<span ref={ref}>{shown}{suffix}</span>
+}
 
-<section className="home-landscape"><div className="home-landscape-image"><img className="par" src={IMG.cottages} alt="A-frame cottages beneath the mountain landscape" loading="lazy"/></div><div className="home-landscape-copy reveal"><p className="label">THE LANDSCAPE</p><h2>Mornings arrive<br/><em>with the mist.</em></h2><p>Green valleys, changing light and a forest of details surround the resort. There is always a window, a viewpoint or a quiet corner to take it in.</p><Link className="text-link" to="/facilities">Explore the surroundings <ArrowRight size={16}/></Link></div></section>
+const skills=[
+  ['ASP.NET Core','Backend'],
+  ['React.js','Frontend'],
+  ['Entity Framework','ORM'],
+  ['SQL Server','Database'],
+  ['JavaScript','Language'],
+  ['Git','Version control'],
+  ['REST APIs','Architecture'],
+  ['Supabase','Cloud']
+];
 
-<section className="home-stays"><div className="home-stays-head"><div><Label>PLACES TO REST</Label><h2>Stay closer to nature.</h2></div><Link className="text-link" to="/rooms">View all stays <ArrowRight size={16}/></Link></div><div className="home-stay-grid stagger">{ROOMS.map((r,i)=><article className={`home-stay-card home-stay-card-${i+1}`} key={r.id}><img src={i===2?IMG.main:r.img} alt={r.name} loading="lazy"/><div><p>0{i+1}</p><h3>{r.name}</h3><span>{r.d}</span><button className="text-link" onClick={()=>setM(r)}>Explore stay <ArrowRight size={16}/></button></div></article>)}</div></section>
+export default function Portfolio(){
+  return<>
+    <section className="portfolio-hero" id="home">
+      <div className="hero-grid"/>
+      <div className="hero-glow glow-one"/><div className="hero-glow glow-two"/>
+      <div className="hero-content">
+        <p className="availability"><span/> Available for opportunities</p>
+        <p className="hero-kicker">Hi, I'm</p>
+        <h1>MUHAMMED<br/><em>SINAN</em></h1>
+        <h2>Full Stack ASP.NET Core Developer</h2>
+        <p className="hero-description">Building secure, scalable, and high-performance web applications using modern technologies.</p>
+        <div className="hero-actions">
+          <a className="primary-action" href="#experience">View Experience <ArrowRight size={17}/></a>
+          <a className="secondary-action" href="#contact">Get in touch <Mail size={16}/></a>
+        </div>
+        <div className="social-row">
+          <a href="https://github.com/Mhdsinaan" target="_blank" rel="noreferrer" aria-label="GitHub"><Github/></a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin/></a>
+          <a href="#contact" aria-label="Email"><Mail/></a>
+        </div>
+      </div>
+      <div className="hero-visual" aria-label="Developer portrait">
+        <div className="portrait-rings"><span/><span/><span/></div>
+        <div className="code-window code-window-one"><Code2/></div>
+        <div className="code-window code-window-two">{'< / >'}</div>
+        <div className="portrait-card">
+          <div className="portrait-orbit"/>
+          <div className="portrait-silhouette"><span className="head"/><span className="body"/></div>
+          <div className="portrait-tag"><span>FULL STACK</span><strong>DEVELOPER</strong></div>
+        </div>
+      </div>
+      <aside className="hero-metrics">
+        <div><BriefcaseBusiness/><p><strong><Counter value={1.5} suffix="+"/></strong><span>Years Experience</span></p></div>
+        <div><Rocket/><p><strong>15+</strong><span>Projects Built</span></p></div>
+        <div><Trophy/><p><strong>Clean</strong><span>Architecture</span></p></div>
+      </aside>
+    </section>
 
-<section className="nature home-nature"><img src={IMG.mist} alt="Misty hills around Eagle Red Casino Resort"/><div className="shade"/>{['Leave the noise behind.','Find the stillness.','Keep the feeling.'].map(t=><h2 className="nl" key={t}>{t}</h2>)}</section>
+    <section className="bento-section" id="about">
+      <div className="section-heading portfolio-reveal">
+        <p className="section-kicker">01 · ABOUT</p>
+        <h2>Engineering ideas into<br/><em>digital experiences.</em></h2>
+      </div>
+      <div className="bento-grid">
+        <article className="bento-card about-card portfolio-reveal">
+          <span className="card-index">01</span>
+          <div className="icon-box"><Code2/></div>
+          <h3>About Me</h3>
+          <p>I am a Full Stack ASP.NET Core Developer with 1.5 years of combined internship and freelance experience. I specialize in developing scalable web applications using ASP.NET Core, React.js, Entity Framework Core, and Microsoft SQL Server.</p>
+        </article>
+        <article className="bento-card capability-card portfolio-reveal">
+          <span className="card-index">02</span>
+          <Palette/><h3>UI/UX Design</h3><p>Clean and responsive interfaces</p>
+        </article>
+        <article className="bento-card capability-card portfolio-reveal">
+          <span className="card-index">03</span>
+          <Smartphone/><h3>Responsive Design</h3><p>Mobile-first experiences</p>
+        </article>
+        <article className="bento-card capability-card portfolio-reveal">
+          <span className="card-index">04</span>
+          <Server/><h3>Backend Systems</h3><p>Secure and scalable APIs</p>
+        </article>
+        <article className="bento-card capability-card portfolio-reveal">
+          <span className="card-index">05</span>
+          <Rocket/><h3>Performance</h3><p>Fast, reliable applications</p>
+        </article>
+      </div>
+    </section>
 
-<section className="home-experiences"><div className="home-experiences-head"><Label>A DAY HERE</Label><h2>Follow the pace of the hills.</h2></div><div className="home-experience-grid stagger">{[['01','Wake slowly','Misty mornings and long views.',IMG.cottages],['02','Wander outside','Green surroundings and mountain air.',IMG.pano],['03','Unwind naturally','Warm interiors and quiet evenings.',IMG.cabin]].map(([n,t,d,s])=><article key={n}><img src={s} alt={t} loading="lazy"/><div><span>{n}</span><h3>{t}</h3><p>{d}</p></div></article>)}</div></section>
+    <section className="experience-section" id="experience">
+      <div className="section-heading portfolio-reveal">
+        <p className="section-kicker">02 · EXPERIENCE</p>
+        <h2>My professional<br/><em>journey.</em></h2>
+      </div>
+      <div className="experience-layout">
+        <div className="timeline">
+          <article className="portfolio-timeline-item">
+            <div className="timeline-marker"><span/><i/></div>
+            <div className="timeline-card">
+              <div className="timeline-top"><p>FULL-TIME EXPERIENCE</p><span>1 YEAR</span></div>
+              <h3>Full Stack Developer Intern</h3>
+              <p className="company">Bridgeon Solutions LLP · Calicut</p>
+              <ul>
+                <li><CheckCircle2/>Developed full-stack web applications using ASP.NET Core and React.js.</li>
+                <li><CheckCircle2/>Built and integrated RESTful APIs.</li>
+                <li><CheckCircle2/>Implemented JWT authentication and role-based authorization.</li>
+                <li><CheckCircle2/>Worked with Entity Framework Core and SQL Server.</li>
+                <li><CheckCircle2/>Applied Clean Architecture and SOLID principles.</li>
+                <li><CheckCircle2/>Developed responsive and interactive user interfaces.</li>
+              </ul>
+            </div>
+          </article>
+          <article className="portfolio-timeline-item">
+            <div className="timeline-marker"><span/><i/></div>
+            <div className="timeline-card">
+              <div className="timeline-top"><p>FREELANCE EXPERIENCE</p><span>6 MONTHS</span></div>
+              <h3>Freelance Web Developer</h3>
+              <p className="company">Self-Employed · Zynex Solutions</p>
+              <ul>
+                <li><CheckCircle2/>Designed and developed customized websites.</li>
+                <li><CheckCircle2/>Created personal and business portfolio websites.</li>
+                <li><CheckCircle2/>Developed digital wedding invitation websites.</li>
+                <li><CheckCircle2/>Implemented image galleries and admin dashboards.</li>
+                <li><CheckCircle2/>Integrated Supabase authentication and storage.</li>
+                <li><CheckCircle2/>Worked with GitHub and Vercel for website deployment.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+        <div className="experience-stats stagger">
+          <article><span className="stat-icon"><BriefcaseBusiness/></span><p><strong><Counter value={1.5} suffix="+ Years"/></strong><span>Total Experience</span></p></article>
+          <article><span className="stat-icon"><Layers3/></span><p><strong><Counter value={1}/> Year</strong><span>Internship Experience</span></p></article>
+          <article><span className="stat-icon"><Rocket/></span><p><strong><Counter value={6}/> Months</strong><span>Freelance Experience</span></p></article>
+        </div>
+      </div>
+    </section>
 
-<section className="home-moment"><div className="home-moment-copy reveal"><Label>THROUGH OUR LENS</Label><h2>Moments that<br/>stay with you.</h2><p>A collection of landscape, architecture and small details from the resort.</p><Link className="btn ghost" to="/gallery">Open Gallery</Link></div><div className="home-moment-gallery">{GALLERY.slice(0,4).map((g,i)=><figure className={`moment-${i+1}`} key={g.src}><img src={g.src} alt={g.cap} loading="lazy"/></figure>)}</div></section>
+    <section className="skills-section" id="projects">
+      <div className="section-heading portfolio-reveal">
+        <p className="section-kicker">03 · STACK & PROJECTS</p>
+        <h2>Tools I use to<br/><em>build the future.</em></h2>
+      </div>
+      <div className="project-showcase">
+        <article className="project-card portfolio-reveal">
+          <div className="project-preview"><div className="browser-bar"><i/><i/><i/></div><div className="project-dashboard"><aside><b/><b/><b/><b/></aside><div><span/><span/><span/></div></div></div>
+          <div className="project-copy"><p className="project-label">FEATURED PROJECT</p><h3>CRM Web Application</h3><p>A complete customer relationship management system with user management, inventory tracking and analytics.</p><div className="project-tags"><span>React</span><span>ASP.NET Core</span><span>SQL Server</span></div><a href="https://github.com/Mhdsinaan" target="_blank" rel="noreferrer">View project <ArrowUpRight size={16}/></a></div>
+        </article>
+        <article className="stack-card portfolio-reveal"><p className="project-label">TECH STACK</p><div className="stack-grid">{skills.map(([name])=><div key={name}><span><Code2/></span><strong>{name}</strong></div>)}</div></article>
+      </div>
+    </section>
 
-<Rating/>
-<section className="home-cta"><img src={IMG.pano} alt="Mountain landscape at Eagle Red Casino Resort" loading="lazy"/><div className="shade"/><div className="hc reveal"><Label>YOUR ESCAPE IS CLOSER THAN YOU THINK</Label><h2>Come for the view.<br/><em>Stay for the feeling.</em></h2><Link className="btn" to="/booking">Plan Your Stay <ArrowRight size={16}/></Link></div></section>
-{m&&<Modal r={m} onClose={()=>setM(null)}/>}</>}
-function Rating(){return<section className="sec center"><Label>GUEST EXPERIENCES</Label><h2 className="reveal">Loved by Our Guests</h2><p className="big reveal">{R.rating} / 5</p><p>{R.reviews} Google Reviews</p><p className="fine">Rating and review count are based on the supplied business listing, not live data.</p>
-<div className="grid4 stagger">{['Scenic Valley Views','Beautiful Sunset Experiences','Clean Accommodation'].map(t=><div className="glass" key={t}><Star color="#D4AF37"/><h3>{t}</h3></div>)}</div>
-<a className="btn" href={R.maps} target="_blank" rel="noreferrer">Read Google Reviews</a></section>}
-export function Masonry({items,open}){return<div className="mason">{items.map((g,i)=><figure key={g.src} className="frame reveal" style={{'--h':g.h+'px'}} onClick={()=>open&&open(i)} tabIndex={open?0:-1} onKeyDown={e=>e.key==='Enter'&&open&&open(i)}><img src={g.src} alt={g.cap} loading="lazy"/><figcaption>{g.cap}</figcaption></figure>)}</div>}
-export function About(){return<><Hero img={IMG.pano} title="A Place to Slow Down" sub="Discover Eagle Red Casino Resort, nestled in the scenic surroundings of Kolahalamedu."/>
-<section className="sec split"><div className="reveal"><Label>OUR STORY</Label><h2>Where Nature Meets Comfort</h2><p>Eagle Red Casino Resort is a mountain retreat located in Kolahalamedu, Kerala. With its distinctive A-frame architecture, scenic surroundings and inviting accommodation, the resort offers a setting for guests looking to relax and enjoy the natural beauty of the hills.</p></div><Img s={IMG.cottages} alt="Resort cottages" c="tall"/></section>
-<section className="sec split rev"><Img s={IMG.cabin} alt="A-frame cabin" c="tall"/><div className="reveal"><Label>ARCHITECTURE</Label><h2>Distinctive Stays.<br/>Beautiful Surroundings.</h2><p>The resort&rsquo;s striking A-frame architecture and warm wooden interiors create a distinctive mountain-stay atmosphere. Large windows and scenic surroundings bring guests closer to nature.</p><Img s={IMG.room} alt="Bedroom interior"/></div></section>
-<section className="sec"><h2 className="reveal">Why Choose Us</h2><div className="grid4 stagger">{['Beautiful Mountain Surroundings','Distinctive A-Frame Design','Welcoming Interiors','Peaceful Atmosphere','Highly Rated Guest Experience'].map(t=><div className="glass" key={t}><h3>{t}</h3></div>)}</div></section>
-<section className="sec center"><h2 className="reveal">Discover Kolahalamedu</h2><p>Explore the natural beauty and scenic landscapes surrounding Eagle Red Casino Resort in Kolahalamedu, Kerala.</p><a className="btn" href={R.maps} target="_blank" rel="noreferrer"><MapPin size={16}/> Get Directions</a></section>
-<CTA title="Find Your Perfect *Escape*" btn="Plan Your Stay"/></>}
-export function Rooms(){const[m,setM]=rooms();return<><Hero img={IMG.room} title="Rest. Relax. *Reconnect.*" sub="Discover welcoming accommodation surrounded by mountain scenery."/>
-<section className="sec">{ROOMS.map((r,i)=><div key={r.id} className={'split'+(i%2?' rev':'')} style={{marginBottom:80}}><div className="frame tall"><img className="par" src={r.img} alt={r.name} loading="lazy"/></div><div className="reveal"><h2>{r.name}</h2><p>{r.d}</p><div className="row">{r.more.map(s=><img key={s} className="thumb" src={s} alt="" loading="lazy"/>)}</div><div className="row"><button className="btn ghost" onClick={()=>setM(r)}>View Gallery</button><Link className="btn ghost" to="/booking">Enquire for Pricing</Link><a className="btn" href={waUrl(roomMsg(r.name))} target="_blank" rel="noreferrer">WhatsApp Enquiry</a></div></div></div>)}
-<p className="fine">Labels are provisional until official room categories are confirmed. Contact us for current room availability, facilities and pricing.</p></section>
-<CTA title="Make Yourself at Home<br/>in the *Mountains*" btn="Enquire About Your Stay"/>{m&&<Modal r={m} onClose={()=>setM(null)}/>}</>}
-export function Facilities(){const I=[Mountain,HomeI,Trees,Leaf,Mountain];return<><Hero img={IMG.pano} title="Experience the *Difference*" sub="Enjoy a peaceful setting surrounded by nature."/>
-<section className="sec">{FACILITIES.map(([t,d,s],i)=>{const Ic=I[i];return<div key={t} className={'split'+(i%2?' rev':'')} style={{marginBottom:70}}><div className="reveal"><Ic color="#D4AF37" size={34}/><h2>{t}</h2><p>{d}</p></div><div className="frame"><img className="par" src={s} alt={t} loading="lazy"/></div></div>})}
-<p className="fine">Contact our team for more information about available facilities and services.</p></section><CTA title="Plan Your *Stay*" btn="Book Your Stay"/></>}
-export function Gallery(){const cats=['All','Rooms','Cottages','Nature','Resort Exterior'];const[c,setC]=useState('All');const[o,setO]=useState(null);
-const items=GALLERY.filter(g=>c==='All'||g.cat===c);const n=items.length;
-useEffect(()=>{if(o===null)return;const k=e=>{if(e.key==='Escape')setO(null);if(e.key==='ArrowRight')setO(x=>(x+1)%n);if(e.key==='ArrowLeft')setO(x=>(x-1+n)%n)};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[o,n]);
-let sx=0;return<><Hero img={IMG.mist} h={50} title="Discover Eagle Red Casino Resort" sub="A visual journey through our accommodation, architecture and beautiful natural surroundings."/>
-<section className="sec"><div className="row filters">{cats.map(x=><button key={x} className={'pill'+(x===c?' on':'')} onClick={()=>setC(x)}>{x}</button>)}</div><Masonry key={c} items={items} open={setO}/></section>
-{o!==null&&items[o]&&<div className="modal" role="dialog" aria-modal="true" aria-label="Image viewer" onTouchStart={e=>sx=e.touches[0].clientX} onTouchEnd={e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)setO((o+(d<0?1:-1)+n)%n)}}>
-<button className="x" autoFocus aria-label="Close" onClick={()=>setO(null)}><X/></button><button className="pv" aria-label="Previous" onClick={()=>setO((o-1+n)%n)}><ChevronLeft/></button>
-<figure className="lb"><img src={items[o].src} alt={items[o].cap}/><figcaption>{items[o].cap}</figcaption></figure><button className="nx" aria-label="Next" onClick={()=>setO((o+1)%n)}><ChevronRight/></button></div>}
-<CTA title="Experience It for *Yourself*" btn="Book Your Stay"/></>}
-export function Reviews(){return<><Hero img={IMG.cottages} h={50} title="Loved by Our *Guests*" sub="Discover what guests appreciate about their experience at Eagle Red Casino Resort."/><Rating/>
-<section className="sec"><div className="grid4 stagger">{[['Beautiful Mountain and Valley Views','Guests have highlighted the scenic surroundings and beautiful valley views.'],['Scenic Sunset Experiences','The supplied review summary mentions memorable sunset views.'],['Clean Accommodation','Guests have mentioned clean accommodation.']].map(([t,d])=><div className="glass" key={t}><h3>{t}</h3><p>{d}</p></div>)}</div><p className="fine">These are review themes, not direct customer quotations.</p></section>
-<CTA title="Create Your Own Mountain *Memories*" btn="Plan Your Stay"/></>}
-const Field=({l,e,children})=><label className="field"><span>{l}</span>{children}{e&&<small role="alert">{e}</small>}</label>;
-export function Booking(){const[f,setF]=useState({name:'',phone:'',cin:'',cout:'',ad:2,ch:0,acc:'Not sure yet',req:''});const[er,setEr]=useState({});
-const s=(k,v)=>setF(p=>({...p,[k]:v}));
-const go=e=>{e.preventDefault();const x={};if(!f.name.trim())x.name='Please enter your name.';if(!phoneOk(f.phone))x.phone='Enter a valid 10-digit Indian mobile number.';
-if(!f.cin)x.cin='Select a check-in date.';else if(f.cin<today())x.cin='Check-in cannot be in the past.';
-if(!f.cout)x.cout='Select a check-out date.';else if(f.cout<=f.cin)x.cout='Check-out must be after check-in.';setEr(x);if(Object.keys(x).length)return;
-openWa(`Hello Eagle Red Casino Resort,\n\nI would like to enquire about a stay at your resort.\n\nName: ${f.name}\nPhone: ${f.phone}\nCheck-in: ${f.cin}\nCheck-out: ${f.cout}\nAdults: ${f.ad}\nChildren: ${f.ch}\nPreferred Accommodation: ${f.acc}\nSpecial Requirements: ${f.req||'None'}\n\nPlease confirm availability, pricing and booking details.\n\nThank you.`)};
-const Cnt=({k,min})=><div className="cnt"><button type="button" aria-label="Decrease" onClick={()=>s(k,Math.max(min,f[k]-1))}><Minus size={14}/></button><b>{f[k]}</b><button type="button" aria-label="Increase" onClick={()=>s(k,Math.min(12,f[k]+1))}><Plus size={14}/></button></div>;
-return<><Hero img={IMG.cabin} h={48} title="Plan Your *Escape*" sub="Your next mountain getaway starts here."/>
-<section className="sec"><form className="glass form" onSubmit={go} noValidate><Field l="Full Name" e={er.name}><input value={f.name} onChange={e=>s('name',e.target.value)} autoComplete="name"/></Field>
-<Field l="Phone Number" e={er.phone}><input inputMode="tel" value={f.phone} onChange={e=>s('phone',e.target.value)} placeholder="+91"/></Field>
-<Field l="Check-in Date" e={er.cin}><input type="date" min={today()} value={f.cin} onChange={e=>s('cin',e.target.value)}/></Field>
-<Field l="Check-out Date" e={er.cout}><input type="date" min={f.cin||today()} value={f.cout} onChange={e=>s('cout',e.target.value)}/></Field>
-<div className="field"><span>Adults</span><Cnt k="ad" min={1}/></div><div className="field"><span>Children</span><Cnt k="ch" min={0}/></div>
-<Field l="Preferred Accommodation"><select value={f.acc} onChange={e=>s('acc',e.target.value)}><option>Not sure yet</option>{ROOMS.map(r=><option key={r.id}>{r.name}</option>)}</select></Field>
-<Field l="Special Requirements"><textarea rows="3" value={f.req} onChange={e=>s('req',e.target.value)}/></Field>
-<button className="btn full">Send Booking Enquiry</button><p className="fine full">Your booking is subject to availability and confirmation from the resort.</p></form></section></>}
-export function Contact(){const[f,setF]=useState({name:'',phone:'',email:'',sub:'',msg:''});const[er,setEr]=useState({});const s=(k,v)=>setF(p=>({...p,[k]:v}));
-const go=e=>{e.preventDefault();const x={};if(!f.name.trim())x.name='Please enter your name.';if(!phoneOk(f.phone))x.phone='Enter a valid 10-digit Indian mobile number.';if(f.email&&!/^\S+@\S+\.\S+$/.test(f.email))x.email='Enter a valid email.';if(!f.sub.trim())x.sub='Please enter a subject.';if(!f.msg.trim())x.msg='Please enter a message.';setEr(x);if(Object.keys(x).length)return;
-openWa(`Hello Eagle Red Casino Resort,\n\nName: ${f.name}\nPhone: ${f.phone}\nEmail: ${f.email||'Not provided'}\nSubject: ${f.sub}\n\nMessage: ${f.msg}`)};
-return<><Hero img={IMG.pano} h={50} title="We Look Forward to Welcoming You" sub="Get in touch with Eagle Red Casino Resort to plan your next mountain escape."/>
-<section className="sec split"><div className="reveal"><h2>{R.name}</h2><p>{R.loc}</p><p>Phone: {R.phone}</p><div className="row"><a className="btn" href="tel:+919747718532">Call Now</a><a className="btn ghost" href={waUrl(DEFAULT)} target="_blank" rel="noreferrer">Chat on WhatsApp</a><a className="btn ghost" href={R.maps} target="_blank" rel="noreferrer">Get Directions</a></div></div>
-<form className="glass form" onSubmit={go} noValidate><Field l="Full Name" e={er.name}><input value={f.name} onChange={e=>s('name',e.target.value)}/></Field><Field l="Phone Number" e={er.phone}><input inputMode="tel" value={f.phone} onChange={e=>s('phone',e.target.value)}/></Field>
-<Field l="Email Address (Optional)" e={er.email}><input type="email" value={f.email} onChange={e=>s('email',e.target.value)}/></Field><Field l="Subject" e={er.sub}><input value={f.sub} onChange={e=>s('sub',e.target.value)}/></Field>
-<label className="field full"><span>Message</span><textarea rows="4" value={f.msg} onChange={e=>s('msg',e.target.value)}/>{er.msg&&<small role="alert">{er.msg}</small>}</label><button className="btn full">Send via WhatsApp</button></form></section>
-<section className="sec center"><iframe title="Map" loading="lazy" className="map" src="https://www.google.com/maps?q=Eagle+Red+Casino+Resort+Kolahalamedu&output=embed"/><p className="fine">If the map does not load, use the Get Directions button above.</p></section></>}
-export const NotFound=()=><section className="sec center" style={{paddingTop:200}}><h1>Page not found</h1><p>The page you are looking for does not exist.</p><Link className="btn" to="/">Back to Home</Link></section>;
+    <section className="contact-section" id="contact">
+      <div className="contact-panel portfolio-reveal">
+        <div><p className="section-kicker">04 · CONTACT</p><h2>Let’s build something<br/><em>remarkable.</em></h2></div>
+        <a className="primary-action" href="mailto:muhammedsinan@example.com">Start a conversation <ArrowRight size={17}/></a>
+      </div>
+      <footer className="portfolio-footer"><div className="brand"><span className="brand-mark">MS</span><span>MUHAMMED SINAN</span></div><p>Full Stack ASP.NET Core Developer</p><div className="social-row"><a href="https://github.com/Mhdsinaan" target="_blank" rel="noreferrer" aria-label="GitHub"><Github/></a><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin/></a></div></footer>
+    </section>
+  </>
+}
