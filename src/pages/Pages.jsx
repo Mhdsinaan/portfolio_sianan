@@ -68,18 +68,10 @@ export default function Portfolio(){
       </div>
       <div className="hero-visual" aria-label="Developer portrait">
         <div className="portrait-rings"><span/><span/><span/></div>
-        <div className="code-window code-window-one"><Code2/></div>
-        <div className="code-window code-window-two">{'< / >'}</div>
         <div className="portrait-card">
-          <img src="/neon-code-creator.png" alt="Muhammed Sinan working on code" loading="eager"/>
-          <div className="portrait-tag"><span>FULL STACK</span><strong>DEVELOPER</strong></div>
+          <img src="/developer-workspace.png" alt="Developer workspace with .NET and React technologies" loading="eager"/>
         </div>
       </div>
-      <aside className="hero-metrics">
-        <div><BriefcaseBusiness/><p><strong>2025</strong><span>Internship Start</span></p></div>
-        <div><Rocket/><p><strong>50+</strong><span>CRUD Operations</span></p></div>
-        <div><Trophy/><p><strong>Clean</strong><span>Architecture</span></p></div>
-      </aside>
     </section>
 
     <section className="bento-section" id="about">
